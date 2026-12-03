@@ -20,12 +20,17 @@
 | Эксперимент | Изменения в коде | Команда запуска |
 |---|---|---|
 | baseline | — | `python3 train.py --exp_name baseline` |
-| num_envs_2048 | — | `python3 train.py --exp_name num_envs_2048 --num_envs 2048` |
+| max_iters_500 | — | `python3 train.py --exp_name max_iters_500 --max_iters 500` |
 | box_target_strong | `env_cfg.reward_config.scales.box_target = 40.0` | `python3 train.py --exp_name box_target_strong --override "env_cfg.reward_config.scales.box_target = 40.0"` |
 | qpos_strong | `env_cfg.reward_config.scales.robot_target_qpos = 30.0` | `python3 train.py --exp_name qpos_strong --override "env_cfg.reward_config.scales.robot_target_qpos = 30.0"` |
 | no_floor_collision_x10 | `env_cfg.reward_config.scales.no_floor_collision = 2.5` | `python3 train.py --exp_name no_floor_collision_x10 --override "env_cfg.reward_config.scales.no_floor_collision = 2.5"` |
 
 SR — `python3 inference.py --checkpoint logs/<exp>/model_<последний>.pt --episodes 10` (успех: куб в 0,05 м от цели в конце эпизода).
+
+Параметр масштаба — вариант Б урока 4 (`max_iters` вдвое меньше): на бесплатном T4 одна итерация занимает ≈ 4 с,
+полный запуск — ≈ 65 мин, а сессия Colab ограничена ≈ 4 ч, поэтому важнее сократить время, чем память.
+Запуски выполняет `scripts/colab_runner.py` (вызывается из ноутбука): результаты каждого эксперимента сразу
+отправляются в репозиторий, а новая сессия пропускает уже готовые эксперименты.
 
 ## Самостоятельный эксперимент: гипотеза (записана до запуска)
 
