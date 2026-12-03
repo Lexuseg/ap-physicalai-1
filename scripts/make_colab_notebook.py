@@ -32,12 +32,21 @@ cells = [
 **Перед запуском:** Runtime → Change runtime type → **GPU**. Ячейки выполняются сверху вниз;
 готовые эксперименты при повторном запуске пропускаются.
 """),
-    md("## 1. Установка зависимостей (как в `train.ipynb` курса)"),
+    md("""
+## 1. Установка зависимостей — версии из `environment/Dockerfile`
+
+Без закрепления версий pip ставит `playground` 1.x, где нет extra `learning` (RSL-RL), поэтому
+версии взяты из GPU-образа курса.
+"""),
     code("""
-%pip install -q torch --index-url https://download.pytorch.org/whl/cu124
-%pip install -q "playground[learning]"
-%pip install -q -U "jax[cuda12]"
-%pip install -q tensorboard pytest "imageio[ffmpeg]"
+%pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+%pip install -q "playground[learning]==0.1.0"
+%pip install -q -U "jax[cuda12]==0.6.2"
+%pip install -q mujoco==3.5.0 mujoco-mjx==3.5.0 numpy==2.2.6 "imageio[ffmpeg]==2.37.3" tensorboard pytest
+import importlib.metadata as md
+for p in ["torch", "playground", "jax", "mujoco", "mujoco-mjx", "rsl-rl-lib", "numpy"]:
+    try: print(p, md.version(p))
+    except md.PackageNotFoundError: print(p, "НЕ УСТАНОВЛЕН")
 """),
     md("## 2. Репозиторий и окружение"),
     code(f"""
