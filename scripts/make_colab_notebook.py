@@ -33,20 +33,29 @@ cells = [
 готовые эксперименты при повторном запуске пропускаются.
 """),
     md("""
-## 1. Установка зависимостей — версии из `environment/Dockerfile`
+## 1. Установка зависимостей
 
-Без закрепления версий pip ставит `playground` 1.x, где нет extra `learning` (RSL-RL), поэтому
-версии взяты из GPU-образа курса.
+Версии MuJoCo/Playground/JAX — из `environment/Dockerfile` курса. Отличия от образа:
+- PyTorch не переустанавливается: Colab уже даёт сборку torch с CUDA под свой Python 3.13
+  (torch 2.6.0 cu124 из Dockerfile конфликтует здесь с CUDA-библиотеками `jax[cuda12]` и не импортируется);
+- `playground` 1.x больше не содержит extra `learning`, а `rsl-rl-lib` в 0.1.0 не закреплён — ставится
+  RSL-RL 5.x, в котором есть используемые `config.py` модули `rsl_rl.models.mlp_model` и
+  `rsl_rl.modules.distribution`.
 """),
     code("""
-%pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-%pip install -q "playground[learning]==0.1.0"
-%pip install -q -U "jax[cuda12]==0.6.2"
-%pip install -q mujoco==3.5.0 mujoco-mjx==3.5.0 numpy==2.2.6 "imageio[ffmpeg]==2.37.3" tensorboard pytest
-import importlib.metadata as md
-for p in ["torch", "playground", "jax", "mujoco", "mujoco-mjx", "rsl-rl-lib", "numpy"]:
-    try: print(p, md.version(p))
-    except md.PackageNotFoundError: print(p, "НЕ УСТАНОВЛЕН")
+%pip install -q "playground==0.1.0" "rsl-rl-lib>=5,<6" "jax[cuda12]==0.6.2" mujoco==3.5.0 mujoco-mjx==3.5.0 "imageio[ffmpeg]" tensorboard pytest
+import importlib.metadata as md, subprocess
+for p in ["torch", "playground", "rsl-rl-lib", "jax", "jaxlib", "mujoco", "mujoco-mjx", "numpy"]:
+    try: print(f"{p:12s}", md.version(p))
+    except md.PackageNotFoundError: print(f"{p:12s}", "НЕ УСТАНОВЛЕН")
+# Проверка в отдельном процессе — так же, как будет запускаться train.py.
+chk = subprocess.run(["python3", "-c",
+    "import torch, jax, rsl_rl.runners, mujoco_playground; "
+    "from rsl_rl.models.mlp_model import MLPModel; "
+    "print('torch cuda:', torch.cuda.is_available(), '| jax:', jax.devices())"],
+    capture_output=True, text=True)
+print(chk.stdout, chk.stderr[-3000:])
+assert chk.returncode == 0, "Импорт не прошёл — см. ошибку выше"
 """),
     md("## 2. Репозиторий и окружение"),
     code(f"""
